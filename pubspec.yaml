@@ -1,0 +1,15 @@
+name: sand_button_kit
+description: "The sand button: a coral fill with a grain of sand over it, lit from above so it looks a little raised, and under the finger the sand sinks in and settles back. Every button with the sand on it is this kit."
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
