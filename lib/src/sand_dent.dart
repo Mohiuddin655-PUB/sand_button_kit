@@ -145,6 +145,9 @@ class _Furrow {
   final grains = <int>{};
   int scanned = 0;
 
+  /// The button's size [grains] were found for: they are places in that size's grains.
+  Size? size;
+
   /// When the finger lifted; null while it is still drawing.
   double? ended;
 }
@@ -234,6 +237,12 @@ class _DentPainter extends CustomPainter {
 
     // The grains on its floor.
     final field = _field(size);
+    // The button changed size: its grains are new, so they are found again.
+    if (f.size != size) {
+      f.size = size;
+      f.grains.clear();
+      f.scanned = 0;
+    }
     for (; f.scanned < points.length; f.scanned++) {
       final p = points[f.scanned];
       for (var i = 0; i < field.length; i++) {
