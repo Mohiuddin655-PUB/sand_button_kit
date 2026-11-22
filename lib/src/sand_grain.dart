@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,11 @@ class SandGrainPainter extends CustomPainter {
 
   /// Square pixels of button per speck.
   static const _areaPerSpeck = 34.0;
+
+  /// The smallest speck's radius, how much bigger one can be, and how many sizes they are rounded to between the two.
+  static const _speckLeast = .35;
+  static const _speckSpread = .75;
+  static const _speckSizes = 16;
 
   static const _dark = Color(0x66A8391A);
   static const _light = Color(0x80FFD0BC);
@@ -72,12 +78,16 @@ class SandGrainPainter extends CustomPainter {
         ).createShader(area),
     );
     final r = math.Random(size.width.round() * 31 + size.height.round());
-    final dark = Paint()..color = _dark;
-    final light = Paint()..color = _light;
+    final darks = List.generate(_speckSizes, (_) => <double>[]);
+    final lights = List.generate(_speckSizes, (_) => <double>[]);
     final count = (size.width * size.height / _areaPerSpeck).round();
     for (var i = 0; i < count; i++) {
-      canvas.drawCircle(Offset(r.nextDouble() * size.width, r.nextDouble() * size.height), .35 + r.nextDouble() * r.nextDouble() * .75, i.isEven ? dark : light);
+      final x = r.nextDouble() * size.width, y = r.nextDouble() * size.height;
+      final step = (r.nextDouble() * r.nextDouble() * _speckSizes).floor();
+      (i.isEven ? darks : lights)[step].addAll([x, y]);
     }
+    _specks(canvas, darks, _dark);
+    _specks(canvas, lights, _light);
     // The edges, last: half of the stroke is clipped away, leaving a fine rim inside the shape.
     canvas.drawPath(
       body,
@@ -92,6 +102,19 @@ class SandGrainPainter extends CustomPainter {
         ).createShader(area),
     );
     canvas.restore();
+  }
+
+  /// [bySize] as round points, one draw a size: a circle each is a draw call each, a thousand on a banner, and the
+  /// renderer makes them all again in every frame that shows the button.
+  void _specks(Canvas canvas, List<List<double>> bySize, Color color) {
+    for (var step = 0; step < _speckSizes; step++) {
+      if (bySize[step].isEmpty) continue;
+      final paint = Paint()
+        ..color = color
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2 * (_speckLeast + (step + .5) / _speckSizes * _speckSpread);
+      canvas.drawRawPoints(ui.PointMode.points, Float32List.fromList(bySize[step]), paint);
+    }
   }
 
   @override
